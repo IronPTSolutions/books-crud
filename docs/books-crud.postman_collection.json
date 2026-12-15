@@ -1,0 +1,628 @@
+{
+  "info": {
+    "name": "Books CRUD · API REST de libros",
+    "description": "Configura host con la URL base de la API, sin barra final. Ejecuta las peticiones en orden para crear, listar, consultar, modificar y eliminar el libro de ejemplo. La creación guarda el identificador en bookId. Usa un servidor de pruebas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+  },
+  "variable": [
+    {
+      "key": "accessToken",
+      "value": "",
+      "type": "string",
+      "description": "Token de tu servidor de pruebas, sin el prefijo Bearer."
+    },
+    {
+      "key": "host",
+      "value": "http://localhost:3000",
+      "type": "string",
+      "description": "URL base de la API, con protocolo y sin barra final."
+    },
+    {
+      "key": "bookId",
+      "value": "",
+      "type": "string",
+      "description": "Identificador devuelto por POST /books. También puedes indicar el ID de un libro existente."
+    }
+  ],
+  "item": [
+    {
+      "name": "Crear un libro",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/books",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "books"
+          ]
+        },
+        "description": "El libro se guarda antes de responder y queda disponible para su consulta por ID.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Cien años de soledad\",\n  \"author\": \"Gabriel García Márquez\",\n  \"description\": \"La historia de la familia Buendía en el pueblo ficticio de Macondo.\",\n  \"genre\": \"Realismo mágico\",\n  \"publishedYear\": 1967,\n  \"pages\": 471,\n  \"coverUrl\": \"https://example.com/covers/cien-anos-de-soledad.jpg\",\n  \"isbn\": \"9780307474728\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('bookId', '');"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Respuesta HTTP 201', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "if (pm.response.code === 201) {",
+              "  pm.test('Guardar el ID del libro creado', function () {",
+              "    const { id } = pm.response.json();",
+              "    pm.expect(id).to.be.a('string').and.not.empty;",
+              "    pm.collectionVariables.set('bookId', id);",
+              "  });",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "201 · Libro recién creado",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/books",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Cien años de soledad\",\n  \"author\": \"Gabriel García Márquez\",\n  \"description\": \"La historia de la familia Buendía en el pueblo ficticio de Macondo.\",\n  \"genre\": \"Realismo mágico\",\n  \"publishedYear\": 1967,\n  \"pages\": 471,\n  \"coverUrl\": \"https://example.com/covers/cien-anos-de-soledad.jpg\",\n  \"isbn\": \"9780307474728\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"1\",\n  \"title\": \"Cien años de soledad\",\n  \"author\": \"Gabriel García Márquez\",\n  \"description\": \"La historia de la familia Buendía en el pueblo ficticio de Macondo.\",\n  \"genre\": \"Realismo mágico\",\n  \"publishedYear\": 1967,\n  \"pages\": 471,\n  \"coverUrl\": \"https://example.com/covers/cien-anos-de-soledad.jpg\",\n  \"isbn\": \"9780307474728\",\n  \"createdAt\": \"2026-12-15T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-15T10:00:00.000Z\"\n}"
+        },
+        {
+          "name": "400 · Falta un campo obligatorio o alguno de los valores enviados es inválido.",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/books",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"\",\n  \"author\": \"Gabriel García Márquez\",\n  \"description\": \"La historia de la familia Buendía en el pueblo ficticio de Macondo.\",\n  \"genre\": \"Realismo mágico\",\n  \"publishedYear\": 1967,\n  \"pages\": 0,\n  \"coverUrl\": \"https://example.com/covers/cien-anos-de-soledad.jpg\",\n  \"isbn\": \"9780307474728\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Validation failed\",\n  \"errors\": {\n    \"title\": \"Title is required\",\n    \"pages\": \"Pages must be greater than zero\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "Listar los libros",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/books",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "books"
+          ]
+        },
+        "description": "Listar los libros"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Respuesta HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "200 · Colección con un libro",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/books",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[\n  {\n    \"id\": \"1\",\n    \"title\": \"Cien años de soledad\",\n    \"author\": \"Gabriel García Márquez\",\n    \"description\": \"La historia de la familia Buendía en el pueblo ficticio de Macondo.\",\n    \"genre\": \"Realismo mágico\",\n    \"publishedYear\": 1967,\n    \"pages\": 471,\n    \"coverUrl\": \"https://example.com/covers/cien-anos-de-soledad.jpg\",\n    \"isbn\": \"9780307474728\",\n    \"createdAt\": \"2026-12-15T10:00:00.000Z\",\n    \"updatedAt\": \"2026-12-15T10:00:00.000Z\"\n  }\n]"
+        },
+        {
+          "name": "200 · Colección vacía",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/books",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "[]"
+        }
+      ]
+    },
+    {
+      "name": "Consultar un libro por su identificador",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/books/{{bookId}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "books",
+            "{{bookId}}"
+          ]
+        },
+        "description": "Consultar un libro por su identificador"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get('bookId')) {",
+              "  console.warn('Primero crea un libro o indica su ID en bookId.');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Respuesta HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "200 · Libro recién creado",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/books/{{bookId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"1\",\n  \"title\": \"Cien años de soledad\",\n  \"author\": \"Gabriel García Márquez\",\n  \"description\": \"La historia de la familia Buendía en el pueblo ficticio de Macondo.\",\n  \"genre\": \"Realismo mágico\",\n  \"publishedYear\": 1967,\n  \"pages\": 471,\n  \"coverUrl\": \"https://example.com/covers/cien-anos-de-soledad.jpg\",\n  \"isbn\": \"9780307474728\",\n  \"createdAt\": \"2026-12-15T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-15T10:00:00.000Z\"\n}"
+        },
+        {
+          "name": "404 · No existe un libro con el identificador indicado.",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/books/{{bookId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Book not found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Actualizar parcialmente un libro",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{host}}/books/{{bookId}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "books",
+            "{{bookId}}"
+          ]
+        },
+        "description": "Los campos omitidos conservan su valor. El servidor actualiza updatedAt.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"description\": \"Siete generaciones de la familia Buendía viven el auge y la caída de Macondo.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get('bookId')) {",
+              "  console.warn('Primero crea un libro o indica su ID en bookId.');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Respuesta HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "200 · Libro completo tras la actualización.",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/books/{{bookId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Siete generaciones de la familia Buendía viven el auge y la caída de Macondo.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"id\": \"1\",\n  \"title\": \"Cien años de soledad\",\n  \"author\": \"Gabriel García Márquez\",\n  \"description\": \"Siete generaciones de la familia Buendía viven el auge y la caída de Macondo.\",\n  \"genre\": \"Realismo mágico\",\n  \"publishedYear\": 1967,\n  \"pages\": 471,\n  \"coverUrl\": \"https://example.com/covers/cien-anos-de-soledad.jpg\",\n  \"isbn\": \"9780307474728\",\n  \"createdAt\": \"2026-12-15T10:00:00.000Z\",\n  \"updatedAt\": \"2026-12-15T10:15:00.000Z\"\n}"
+        },
+        {
+          "name": "400 · Falta un campo obligatorio o alguno de los valores enviados es inválido.",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/books/{{bookId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Siete generaciones de la familia Buendía viven el auge y la caída de Macondo.\",\n  \"title\": \"\",\n  \"pages\": 0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Validation failed\",\n  \"errors\": {\n    \"title\": \"Title is required\",\n    \"pages\": \"Pages must be greater than zero\"\n  }\n}"
+        },
+        {
+          "name": "404 · No existe un libro con el identificador indicado.",
+          "originalRequest": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{host}}/books/{{bookId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Siete generaciones de la familia Buendía viven el auge y la caída de Macondo.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Book not found\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "Eliminar un libro",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{host}}/books/{{bookId}}",
+          "host": [
+            "{{host}}"
+          ],
+          "path": [
+            "books",
+            "{{bookId}}"
+          ]
+        },
+        "description": "Eliminar un libro"
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (!pm.variables.get('bookId')) {",
+              "  console.warn('Primero crea un libro o indica su ID en bookId.');",
+              "  pm.execution.skipRequest();",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Respuesta HTTP 204', function () {",
+              "  pm.response.to.have.status(204);",
+              "});",
+              "",
+              "if (pm.response.code === 204) {",
+              "  pm.collectionVariables.set('bookId', '');",
+              "}"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "204 · Libro eliminado. La respuesta no tiene cuerpo.",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/books/{{bookId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "status": "No Content",
+          "code": 204,
+          "header": [],
+          "body": ""
+        },
+        {
+          "name": "404 · No existe un libro con el identificador indicado.",
+          "originalRequest": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/books/{{bookId}}",
+              "host": [
+                "{{host}}"
+              ],
+              "path": [
+                "books",
+                "{{bookId}}"
+              ]
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"message\": \"Book not found\"\n}"
+        }
+      ]
+    }
+  ]
+}

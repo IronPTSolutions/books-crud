@@ -1,0 +1,405 @@
+openapi: 3.0.3
+info:
+  title: API REST de libros
+  version: 2.0.0
+  description: |
+    API para gestionar una colección de libros desde React.
+    Inicia sesión o regístrate para recibir el token Bearer de las rutas protegidas.
+security:
+  - bearerAuth: []
+tags:
+  - name: Autenticación
+  - name: Libros
+    description: Creación, consulta, actualización y eliminación de libros.
+
+paths:
+  /login:
+    post:
+      tags: [Autenticación]
+      operationId: login
+      summary: Iniciar sesión
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Credentials'
+      responses:
+        '200':
+          $ref: '#/components/responses/Session'
+        '400':
+          $ref: '#/components/responses/InvalidCredentials'
+        '401':
+          description: Correo o contraseña incorrectos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthError'
+
+  /register:
+    post:
+      tags: [Autenticación]
+      operationId: register
+      summary: Crear una cuenta e iniciar sesión
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+                - $ref: '#/components/schemas/Credentials'
+                - type: object
+                  required: [name]
+                  properties:
+                    name:
+                      type: string
+                      minLength: 1
+      responses:
+        '201':
+          $ref: '#/components/responses/Session'
+        '400':
+          $ref: '#/components/responses/InvalidCredentials'
+        '409':
+          description: Ya existe una cuenta con ese correo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthError'
+
+  /logout:
+    post:
+      tags: [Autenticación]
+      operationId: logout
+      summary: Cerrar la sesión asociada al token enviado
+      responses:
+        '204':
+          description: Token revocado. La respuesta no tiene cuerpo.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /books:
+    post:
+      tags: [Libros]
+      operationId: createBook
+      summary: Crear un libro
+      description: El libro se guarda antes de responder y queda disponible para su consulta por ID.
+      requestBody:
+        required: true
+        description: Datos del libro. El servidor genera el identificador y las fechas.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBook'
+            example:
+              title: "Cien años de soledad"
+              author: "Gabriel García Márquez"
+              description: "La historia de la familia Buendía en el pueblo ficticio de Macondo."
+              genre: "Realismo mágico"
+              publishedYear: 1967
+              pages: 471
+              coverUrl: "https://example.com/covers/cien-anos-de-soledad.jpg"
+              isbn: "9780307474728"
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '201':
+          description: Libro creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+              examples:
+                creado:
+                  $ref: '#/components/examples/Book'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+
+    get:
+      tags: [Libros]
+      operationId: listBooks
+      summary: Listar los libros
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Colección completa. Si no hay libros, se devuelve un array vacío.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Book'
+              examples:
+                conLibros:
+                  summary: Colección con un libro
+                  value:
+                    - id: "1"
+                      title: "Cien años de soledad"
+                      author: "Gabriel García Márquez"
+                      description: "La historia de la familia Buendía en el pueblo ficticio de Macondo."
+                      genre: "Realismo mágico"
+                      publishedYear: 1967
+                      pages: 471
+                      coverUrl: "https://example.com/covers/cien-anos-de-soledad.jpg"
+                      isbn: "9780307474728"
+                      createdAt: "2026-12-15T10:00:00.000Z"
+                      updatedAt: "2026-12-15T10:00:00.000Z"
+                vacia:
+                  summary: Colección vacía
+                  value: []
+
+  /books/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Identificador del libro devuelto al crearlo.
+        schema:
+          type: string
+        example: "1"
+
+    get:
+      tags: [Libros]
+      operationId: getBook
+      summary: Consultar un libro por su identificador
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Libro solicitado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+              examples:
+                libro:
+                  $ref: '#/components/examples/Book'
+        '404':
+          $ref: '#/components/responses/BookNotFound'
+
+    patch:
+      tags: [Libros]
+      operationId: updateBook
+      summary: Actualizar parcialmente un libro
+      description: Los campos omitidos conservan su valor. El servidor actualiza updatedAt.
+      requestBody:
+        required: true
+        description: Envía únicamente los campos editables que quieras cambiar.
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookFields'
+            example:
+              description: "Siete generaciones de la familia Buendía viven el auge y la caída de Macondo."
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '200':
+          description: Libro completo tras la actualización.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Book'
+              example:
+                id: "1"
+                title: "Cien años de soledad"
+                author: "Gabriel García Márquez"
+                description: "Siete generaciones de la familia Buendía viven el auge y la caída de Macondo."
+                genre: "Realismo mágico"
+                publishedYear: 1967
+                pages: 471
+                coverUrl: "https://example.com/covers/cien-anos-de-soledad.jpg"
+                isbn: "9780307474728"
+                createdAt: "2026-12-15T10:00:00.000Z"
+                updatedAt: "2026-12-15T10:15:00.000Z"
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/BookNotFound'
+
+    delete:
+      tags: [Libros]
+      operationId: deleteBook
+      summary: Eliminar un libro
+      responses:
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '204':
+          description: Libro eliminado. La respuesta no tiene cuerpo.
+        '404':
+          $ref: '#/components/responses/BookNotFound'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+  schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 1
+          writeOnly: true
+
+    AuthError:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+
+    BookFields:
+      type: object
+      description: Campos editables de un libro. En una actualización parcial todos son opcionales.
+      properties:
+        title:
+          type: string
+          description: Título del libro.
+          pattern: '\S'
+        author:
+          type: string
+          description: Nombre del autor o autora.
+          pattern: '\S'
+        description:
+          type: string
+          description: Sinopsis del libro.
+          pattern: '\S'
+        genre:
+          type: string
+          description: Género literario.
+          pattern: '\S'
+        publishedYear:
+          type: integer
+          minimum: 1
+          description: Año de publicación. El servidor comprueba que no supere el año actual.
+        pages:
+          type: integer
+          minimum: 1
+          description: Número de páginas.
+        coverUrl:
+          type: string
+          format: uri
+          description: URL de la imagen de portada.
+        isbn:
+          type: string
+          description: ISBN-10 o ISBN-13 válido. El servidor comprueba el dígito de control.
+          example: "9780307474728"
+
+    CreateBook:
+      description: Datos necesarios para crear un libro.
+      allOf:
+        - $ref: '#/components/schemas/BookFields'
+        - type: object
+          required: [title, author, description, genre, publishedYear, pages]
+
+    Book:
+      description: Libro guardado con su identificador y sus fechas.
+      allOf:
+        - $ref: '#/components/schemas/CreateBook'
+        - type: object
+          required: [id, createdAt, updatedAt]
+          properties:
+            id:
+              type: string
+              readOnly: true
+              description: Identificador único generado por el servidor.
+            createdAt:
+              type: string
+              format: date-time
+              readOnly: true
+              description: Fecha y hora de creación.
+            updatedAt:
+              type: string
+              format: date-time
+              readOnly: true
+              description: Fecha y hora de la última modificación.
+
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message:
+          type: string
+          description: Descripción general del error.
+        errors:
+          type: object
+          description: Mensajes de validación agrupados por nombre de campo.
+          additionalProperties:
+            type: string
+
+    BookNotFound:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string
+          description: Mensaje que indica que el libro no existe.
+
+  responses:
+    Session:
+      description: Sesión iniciada.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [accessToken]
+            properties:
+              accessToken:
+                type: string
+    InvalidCredentials:
+      description: Faltan datos o tienen un formato inválido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthError'
+    Unauthorized:
+      description: Falta el token Bearer o la sesión ya no es válida.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AuthError'
+    ValidationError:
+      description: Falta un campo obligatorio o alguno de los valores enviados es inválido.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ValidationError'
+          example:
+            message: "Validation failed"
+            errors:
+              title: "Title is required"
+              pages: "Pages must be greater than zero"
+
+    BookNotFound:
+      description: No existe un libro con el identificador indicado.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/BookNotFound'
+          example:
+            message: "Book not found"
+
+  examples:
+    Book:
+      summary: Libro recién creado
+      value:
+        id: "1"
+        title: "Cien años de soledad"
+        author: "Gabriel García Márquez"
+        description: "La historia de la familia Buendía en el pueblo ficticio de Macondo."
+        genre: "Realismo mágico"
+        publishedYear: 1967
+        pages: 471
+        coverUrl: "https://example.com/covers/cien-anos-de-soledad.jpg"
+        isbn: "9780307474728"
+        createdAt: "2026-12-15T10:00:00.000Z"
+        updatedAt: "2026-12-15T10:00:00.000Z"
