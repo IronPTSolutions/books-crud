@@ -1,35 +1,18 @@
-import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import * as booksService from "../services/books-service.js";
 import BookCard from "../components/book-card.jsx";
 import ErrorAlert from "../components/error-alert.jsx";
 import Loading from "../components/loading.jsx";
+import useBooks from "../hooks/use-books.js";
 
 function normalize(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
 }
 
 export default function BooksList() {
-  const [books, setBooks] = useState(null);
-  const [error, setError] = useState(null);
+  const { books, error } = useBooks();
   const [params, setParams] = useSearchParams();
   // Guardar la búsqueda en la URL permite recuperarla al volver con el navegador.
   const search = params.get("q") || "";
-
-  useEffect(() => {
-    let active = true;
-    booksService
-      .list()
-      .then((data) => {
-        if (active) setBooks(data);
-      })
-      .catch((err) => {
-        if (active) setError(err);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   if (error) return <ErrorAlert error={error} />;
   if (!books) return <Loading />;

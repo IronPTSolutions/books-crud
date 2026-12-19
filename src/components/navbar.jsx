@@ -1,9 +1,9 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { Link, NavLink } from "react-router";
-import AuthContext from "../contexts/auth-context.js";
+import useAuthContext from "../hooks/use-auth-context";
 
 export default function Navbar() {
-  const { isAuthenticated, logout } = useContext(AuthContext);
+  const { isAuthenticated, logout, currentUser } = useAuthContext();
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState(false);
 
@@ -28,17 +28,34 @@ export default function Navbar() {
         {isAuthenticated ? (
           <>
             <Link to="/books/new" className="btn-solid theme-primary">
-              <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                <path d="M9 2v14M2 9h14" stroke="currentColor" strokeWidth="1.8" />
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 18 18"
+                aria-hidden="true"
+              >
+                <path
+                  d="M9 2v14M2 9h14"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                />
               </svg>
               Nuevo libro
             </Link>
-            <button type="button" className="btn" disabled={leaving} onClick={handleLogout}>
+            <button
+              type="button"
+              className="btn"
+              disabled={leaving}
+              onClick={handleLogout}
+            >
               {leaving ? "Cerrando sesión…" : "Cerrar sesión"}
             </button>
-            {error && <div role="alert" className="alert theme-danger w-100">
-              No se pudo cerrar la sesión. Inténtalo de nuevo.
-            </div>}
+            {error && (
+              <div role="alert" className="alert theme-danger w-100">
+                No se pudo cerrar la sesión. Inténtalo de nuevo.
+              </div>
+            )}
+            <small>{currentUser.name}</small>
           </>
         ) : (
           <div className="account-links d-flex gap-6">

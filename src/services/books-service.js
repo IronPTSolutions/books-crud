@@ -10,6 +10,12 @@ http.interceptors.response.use(
   (error) => Promise.reject(error),
 );
 
+http.interceptors.response.use((response) => {
+  console.debug("[api response]", response);
+
+  return response;
+});
+
 export function attachSession(accessToken, onUnauthorized) {
   const authorization = `Bearer ${accessToken}`;
   const requestId = http.interceptors.request.use((config) => {
@@ -21,7 +27,10 @@ export function attachSession(accessToken, onUnauthorized) {
   });
   const responseId = http.interceptors.response.use(undefined, (error) => {
     // Solo invalidamos la sesión si la petición rechazada llevaba su token.
-    if (error.response?.status === 401 && error.config?.headers?.Authorization === authorization) {
+    if (
+      error.response?.status === 401 &&
+      error.config?.headers?.Authorization === authorization
+    ) {
       onUnauthorized();
     }
     return Promise.reject(error);
